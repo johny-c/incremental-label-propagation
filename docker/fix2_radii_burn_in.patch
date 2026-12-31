@@ -1,0 +1,33 @@
+diff -ru a/algo/incremental_label_prop.py b/algo/incremental_label_prop.py
+--- a/algo/incremental_label_prop.py	2026-12-31 05:33:10.010240654 +0100
++++ b/algo/incremental_label_prop.py	2026-12-31 05:33:10.054240510 +0100
+@@ -131,7 +131,8 @@
+         #                             dtype=self.datastore.dtype)
+ 
+         # Offline label propagation on burn-in data set
+-        self._offline_lp(**self.params_offline_lp)
++        u = self.graph.n_unlabeled
++        self.y_unlabeled[:u] = self._offline_lp(**self.params_offline_lp)
+ 
+         # Normalize F_U as it might have numerically diverged from [0, 1]
+         normalize(self.y_unlabeled, norm='l1', axis=1, copy=False)
+diff -ru a/algo/knn_sl_subgraph.py b/algo/knn_sl_subgraph.py
+--- a/algo/knn_sl_subgraph.py	2026-12-31 05:33:10.011240650 +0100
++++ b/algo/knn_sl_subgraph.py	2026-12-31 05:33:10.054240510 +0100
+@@ -79,6 +79,7 @@
+         # Identify the k nearest neighbors
+         nearest, dist_nearest = get_nearest(distances, self.n_neighbors)
+         nearest = nearest.ravel()
++        self.radii[index] = dist_nearest.max()
+ 
+         # Create the new node's adjacency list
+         weights = np.exp(-dist_nearest.ravel())
+@@ -118,7 +119,7 @@
+         update_mat = self._update(ind_new, back_refs, back_weights)
+         self.weight_matrix = self.weight_matrix + update_mat.tocsr()
+ 
+-    def _update(self, ind_new, back_refs, weights_new, eps=1e-12):
++    def _update(self, ind_new, back_refs, weights_new, eps=1e-300):
+         row, col, val = [], [], []
+         # row_del, col_del, val_del = [], [], []
+         for neigh_new, weight_new in zip(back_refs, weights_new):
