@@ -1,0 +1,12 @@
+diff -ru a/algo/knn_sl_graph.py b/algo/knn_sl_graph.py
+--- a/algo/knn_sl_graph.py	2026-12-31 05:33:10.011240650 +0100
++++ b/algo/knn_sl_graph.py	2026-12-31 05:33:10.031240585 +0100
+@@ -154,7 +154,7 @@
+     def add_unlabeled_node(self, x_new, ind_new):
+ 
+         # Compute distances to all other labeled nodes
+-        X_u = self.datastore.X_labeled[:self.n_unlabeled]
++        X_u = self.datastore.X_unlabeled[:self.n_unlabeled]
+         distances = squared_distances(x_new.reshape(1, -1), X_u, self.L)
+ 
+         # Update the labeled-labeled subgraph
